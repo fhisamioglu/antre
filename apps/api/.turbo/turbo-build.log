@@ -1,0 +1,56 @@
+
+> @antre/api@1.0.0 build
+> tsc
+
+src/routes/admin.ts(11,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/admin.ts(11,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/admin.ts(74,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/admin.ts(74,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/admin.ts(120,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/admin.ts(138,96): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/admin.ts(138,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/admin.ts(159,110): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/admin.ts(192,88): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/admin.ts(192,93): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/admin.ts(237,112): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/admin.ts(250,88): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/admin.ts(250,93): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/admin.ts(300,94): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/admin.ts(300,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/auth.ts(24,46): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/auth.ts(24,51): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/auth.ts(67,43): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/auth.ts(67,48): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/auth.ts(108,39): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/auth.ts(108,44): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/kyc.ts(53,67): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/kyc.ts(69,33): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/kyc.ts(97,80): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/kyc.ts(115,68): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/kyc.ts(188,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/kyc.ts(188,102): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/kyc.ts(241,111): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/kyc.ts(269,107): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/kyc.ts(321,114): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/listings.ts(30,37): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/listings.ts(30,42): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/listings.ts(103,42): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/listings.ts(103,47): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/listings.ts(138,92): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/listings.ts(158,66): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/listings.ts(189,102): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/listings.ts(218,67): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/users.ts(17,68): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/users.ts(49,70): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/users.ts(71,69): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/users.ts(86,67): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/users.ts(107,70): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/users.ts(131,82): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/users.ts(145,84): error TS7006: Parameter 'res' implicitly has an 'any' type.
+npm error Lifecycle script `build` failed with error:
+npm error code 2
+npm error path /Users/furkan/Downloads/antre marketplace/v1/apps/api
+npm error workspace @antre/api@1.0.0
+npm error location /Users/furkan/Downloads/antre marketplace/v1/apps/api
+npm error command failed
+npm error command sh -c tsc

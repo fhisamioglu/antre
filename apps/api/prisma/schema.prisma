@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  BUYER
+  SELLER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+}
+
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum KycType {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  UNDER_OFFER
+  SOLD
+  DELISTED
+  REJECTED
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum PaymentType {
+  LISTING_FEE
+  SUCCESS_FEE
+  SUBSCRIPTION
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  phone     String?
+  
+  role      UserRole   @default(BUYER)
+  status    UserStatus @default(PENDING_VERIFICATION)
+  
+  emailVerified DateTime?
+  kycStatus     KycStatus @default(NOT_STARTED)
+  
+  profile Json? // Flexible profile data
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  kycSubmission KycSubmission?
+  listings      Listing[]
+  offers        Offer[]
+  favorites     Favorite[]
+  payments      Payment[]
+  notifications Notification[]
+  valuations    Valuation[]
+  
+  @@map("users")
+}
+
+model KycSubmission {
+  id     String  @id @default(uuid())
+  userId String  @unique
+  type   KycType
+  
+  // Documents stored as JSON - URLs to S3/R2
+  documents Json?
+  
+  // Individual fields
+  identityNumber String? // TC Kimlik No
+  dateOfBirth    DateTime?
+  nationality    String?
+  
+  // Company fields
+  companyName         String?
+  companyRegistration String? // MERSIS No
+  taxNumber           String?
+  
+  // Address
+  address     String?
+  city        String?
+  country     String? @default("Türkiye")
+  postalCode  String?
+  
+  status      KycStatus @default(PENDING)
+  adminNotes  String?   @db.Text
+  submittedAt DateTime  @default(now())
+  reviewedAt  DateTime?
+  reviewerId  String?
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("kyc_submissions")
+}
+
+model Listing {
+  id          String        @id @default(uuid())
+  sellerId    String
+  title       String
+  slug        String        @unique
+  description String        @db.Text
+  shortDescription String?  @db.Text
+  
+  status      ListingStatus @default(DRAFT)
+  isFeatured  Boolean       @default(false)
+  
+  // Pricing
+  askingPrice     Decimal  @db.Decimal(15, 2)
+  estimatedValue  Decimal? @db.Decimal(15, 2)
+  
+  // Business Info
+  industry     String
+  subIndustry  String?
+  location     String // City/Region
+  yearFounded  Int?
+  employeeCount String? // Range like "1-10", "11-50", etc.
+  
+  // Financials (JSON for flexibility)
+  financials Json?
+  // Example: {
+  //   "mrr": 50000,
+  //   "arr": 600000,
+  //   "growthRate": 15,
+  //   "profitMargin": 20,
+  //   "churnRate": 2
+  // }
+  
+  // Metrics
+  metrics Json?
+  // Example: {
+  //   "activeUsers": 5000,
+  //   "totalCustomers": 150,
+  //   "traffic": { "monthly": 100000 }
+  // }
+  
+  // Assets & Tech Stack
+  techStack    String[]
+  assets       Json? // URLs to logos, screenshots, etc.
+  
+  // Sale details
+  reasonForSelling String? @db.Text
+  includedAssets   String? @db.Text
+  
+  // Visibility
+  publishedAt DateTime?
+  expiresAt   DateTime?
+  viewCount   Int       @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  seller   User      @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  offers   Offer[]
+  favorites Favorite[]
+  valuations Valuation[]
+  
+  @@map("listings")
+}
+
+model Valuation {
+  id         String  @id @default(uuid())
+  listingId  String?
+  userId     String?
+  
+  // Anonymous tracking for public tool
+  sessionId  String?
+  
+  estimatedValue Decimal @db.Decimal(15, 2)
+  
+  // Inputs used for calculation
+  inputs Json?
+  // Example: {
+  //   "mrr": 50000,
+  //   "growthRate": 15,
+  //   "industry": "SaaS",
+  //   "churnRate": 2
+  // }
+  
+  // Detailed report
+  report Json?
+  // Example: {
+  //   "method": "multiple_based",
+  //   "multiple": 4.5,
+  //   "comparables": [...],
+  //   "confidence": 0.85
+  // }
+  
+  method      String   @default("multiple_based") // multiple_based, dcf, ml, hybrid
+  isPublic    Boolean  @default(false) // true if created from public tool
+  createdAt   DateTime @default(now())
+  
+  // Relations
+  listing Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("valuations")
+}
+
+model Offer {
+  id        String @id @default(uuid())
+  listingId String
+  buyerId   String
+  
+  amount      Decimal  @db.Decimal(15, 2)
+  currency    String   @default("USD")
+  status      OfferStatus @default(PENDING)
+  terms       String?  @db.Text
+  ndaSigned   Boolean  @default(false)
+  ndaSignedAt DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime?
+  
+  // Relations
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyer   User    @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  
+  // Prevent duplicate active offers - one offer per buyer per listing
+  @@unique([listingId, buyerId])
+  @@map("offers")
+}
+
+model Favorite {
+  id        String @id @default(uuid())
+  userId    String
+  listingId String
+  
+  createdAt DateTime @default(now())
+  
+  // Relations
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, listingId])
+  @@map("favorites")
+}
+
+model Payment {
+  id     String @id @default(uuid())
+  userId String
+  
+  type   PaymentType
+  amount Decimal  @db.Decimal(15, 2)
+  currency String @default("USD")
+  
+  status PaymentStatus @default(PENDING)
+  
+  // Stripe related
+  stripePaymentIntentId String?
+  stripeChargeId        String?
+  
+  // Related entity
+  listingId String?
+  offerId   String?
+  
+  metadata Json?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("payments")
+}
+
+model Notification {
+  id      String @id @default(uuid())
+  userId  String
+  
+  type    String // offer_received, offer_accepted, kyc_status_change, etc.
+  title   String
+  message String @db.Text
+  
+  read      Boolean  @default(false)
+  readAt    DateTime?
+  actionUrl String?
+  
+  createdAt DateTime @default(now())
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("notifications")
+}
+
+// Industry multipliers for valuation
+model IndustryMultiplier {
+  id       String @id @default(uuid())
+  industry String @unique
+  
+  // Revenue multiples
+  lowMultiple    Decimal @db.Decimal(5, 2)
+  medianMultiple Decimal @db.Decimal(5, 2)
+  highMultiple   Decimal @db.Decimal(5, 2)
+  
+  // Adjustment factors
+  growthFactor   Decimal @default(1.0) @db.Decimal(5, 2)
+  profitFactor   Decimal @default(1.0) @db.Decimal(5, 2)
+  
+  updatedAt DateTime @updatedAt
+  
+  @@map("industry_multipliers")
+}
